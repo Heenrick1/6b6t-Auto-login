@@ -10,7 +10,7 @@ mc-1.21.11   -> Minecraft 1.21.11
 
 Build only the one you need: open that folder in a terminal and run: gradlew build
 Or run build-all.bat to build all four. Needs JDK 25.
-Take the jar in build/libs that does NOT end in -sources or -dev.
+Take the jar in build/libs that does NOT end in -sources or -dev. (if not using releases)
 Needs in mods: Fabric Loader, Meteor Client (same MC version), Meteor's Baritone fork.
 
 Prompted with love
