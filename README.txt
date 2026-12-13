@@ -16,6 +16,15 @@ The addon matches the line to whichever account you're currently logged into
 and uses that password; accounts not in the list are left alone.
 Settings are saved to config/meteor-6b6t-login.properties (plain text).
 
+For a lot of accounts, use the "Import accounts from 6b6t-accounts.txt"
+button instead of adding rows one at a time in the GUI. The first click
+creates config/6b6t-accounts.txt with instructions in it. Open that file
+in Notepad (or any text editor), paste in your list as one username:password
+per line (lines starting with # are ignored), save it, then click the
+button again. It merges into the accounts list: new usernames are added,
+usernames already in the list get their password updated, and clicking it
+again after editing the file is always safe.
+
 The tab also has an "Import usernames into Meteor's account list" button.
 It reads the usernames from your accounts list and adds a Cracked account
 for each one that isn't already in Meteor's own Accounts tab, so you don't

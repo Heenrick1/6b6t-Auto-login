@@ -39,6 +39,9 @@ public class LoginTab extends Tab {
         public void initWidgets() {
             add(theme.settings(cfg.settings)).expandX();
 
+            WButton importFileButton = add(theme.button("Import accounts from 6b6t-accounts.txt")).expandX().widget();
+            importFileButton.action = () -> importFileButton.set(cfg.importAccountsFromFile());
+
             WButton importButton = add(theme.button("Import usernames into Meteor's account list")).expandX().widget();
             importButton.action = () -> {
                 int added = cfg.importAccountsIntoMeteor();

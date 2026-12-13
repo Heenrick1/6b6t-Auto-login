@@ -12,6 +12,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Properties;
 
@@ -22,6 +23,7 @@ import java.util.Properties;
  */
 public class LoginSettings {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("meteor-6b6t-login.properties");
+    private static final Path IMPORT_FILE = FabricLoader.getInstance().getConfigDir().resolve("6b6t-accounts.txt");
 
     public final Settings settings = new Settings();
     private final SettingGroup sg = settings.getDefaultGroup();
@@ -112,6 +114,77 @@ public class LoginSettings {
         }
 
         return added;
+    }
+
+    /**
+     * Bulk-loads accounts from config/6b6t-accounts.txt (one "username:password" per line,
+     * lines starting with # are ignored). Existing entries keep their place in the list and
+     * get their password updated if the file has a different one; new usernames are appended.
+     * If the file doesn't exist yet, a template is created and the method returns a message
+     * telling the user to edit it and import again.
+     */
+    public String importAccountsFromFile() {
+        if (!Files.exists(IMPORT_FILE)) {
+            try {
+                Files.writeString(IMPORT_FILE,
+                    "# One account per line: username:password\n" +
+                    "# Lines starting with # are ignored.\n" +
+                    "# Edit this file, save it, then click Import again.\n");
+            } catch (IOException ignored) {
+            }
+            return "Created " + IMPORT_FILE.getFileName() + " in your config folder - edit it, then import again";
+        }
+
+        List<String> lines;
+        try {
+            lines = Files.readAllLines(IMPORT_FILE);
+        } catch (IOException e) {
+            return "Could not read " + IMPORT_FILE.getFileName();
+        }
+
+        // Keyed by lowercase username so re-importing updates existing entries instead of duplicating them.
+        LinkedHashMap<String, String> merged = new LinkedHashMap<>();
+        for (String line : accounts.get()) {
+            int i = line.indexOf(':');
+            if (i < 0) continue;
+            String user = line.substring(0, i).trim();
+            if (!user.isEmpty()) merged.put(user.toLowerCase(), line);
+        }
+
+        int added = 0, updated = 0, skipped = 0;
+        for (String raw : lines) {
+            String line = raw.trim();
+            if (line.isEmpty() || line.startsWith("#")) continue;
+
+            int i = line.indexOf(':');
+            if (i < 0) {
+                skipped++;
+                continue;
+            }
+
+            String user = line.substring(0, i).trim();
+            String pass = line.substring(i + 1).trim();
+            if (user.isEmpty() || pass.isEmpty()) {
+                skipped++;
+                continue;
+            }
+
+            String key = user.toLowerCase();
+            String entry = user + ":" + pass;
+
+            if (merged.containsKey(key)) {
+                if (!merged.get(key).equals(entry)) updated++;
+            } else {
+                added++;
+            }
+            merged.put(key, entry);
+        }
+
+        accounts.set(new ArrayList<>(merged.values()));
+
+        StringBuilder result = new StringBuilder("Imported: " + added + " added, " + updated + " updated");
+        if (skipped > 0) result.append(", ").append(skipped).append(" skipped (bad format)");
+        return result.toString();
     }
 
     public void load() {
